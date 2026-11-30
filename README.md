@@ -308,9 +308,17 @@ All methods return a standardized hash:
 {
   "success" => false,
   "error"   => "Error message",
-  "status"  => 400        # HTTP status code
+  "status"  => 400,       # HTTP status code
+  "details" => { ... }    # Present when the API sends details, e.g. { "code" => "SESSION_REVOKED" }
 }
 ```
+
+A 403 with `details["code"] == "SESSION_REVOKED"` means a password reset or a sign-out of other users ended the
+session: sign in again for a new token.
+
+Non-2xx responses carry `details` when the API returns one. Connector tokens get 429 `CONNECTOR_CAP_EXCEEDED`
+(`details["code"]`, with `cap`, `limit` and `retryAfterSeconds`) or 503 `CONNECTOR_CAP_UNAVAILABLE` (with
+`retryAfterSeconds`). Wait `details["retryAfterSeconds"]` before retrying.
 
 ## Requirements
 

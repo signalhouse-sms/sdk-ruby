@@ -202,7 +202,10 @@ module SignalHouseSms
                         else
                           body
                         end
-        { "success" => false, "error" => error_message, "status" => status }
+        result = { "success" => false, "error" => error_message, "status" => status }
+        # details carries the machine-readable code, e.g. { "code" => "SESSION_REVOKED" } on a 403 for an ended session.
+        result["details"] = parsed["details"] if parsed.is_a?(Hash) && parsed.key?("details")
+        result
       end
     end
   end

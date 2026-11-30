@@ -152,7 +152,12 @@ module SignalHouseSms
     # End a conversation, closing its open session. status records HOW it ended and cannot
     # be recovered afterwards, so pass the one that actually happened. Ending an
     # already-ended conversation is a no-op, so a retry after a dropped connection cannot
-    # overwrite it.
+    # overwrite it. The end fires the AI_AGENT_CONVERSATION_ENDED webhook once, with the
+    # transcript; a retry fires nothing. metadata["endReason"] is passed on as the webhook's
+    # endReason.
+    # Voice conversations can't be ended here (403): the voice service ends each one when its
+    # call ends, because its length sets the call's AI Voice Agent charge. metadata["agentSeconds"]
+    # and metadata["durationSeconds"] are reserved for the voice service and are ignored if sent.
     # Allowed roles: api, admin, developer, billing, user.
     def end_conversation(conversation_id:, status: nil, metadata: nil, **opts)
       @client.require_params("conversationId" => conversation_id)
