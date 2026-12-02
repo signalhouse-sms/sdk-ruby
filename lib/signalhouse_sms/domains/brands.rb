@@ -40,6 +40,8 @@ module SignalHouseSms
     end
 
     # POST /brand — response brandId may be null until carrier assignment.
+    # brand_data may carry an optional complianceScanId (at most 64 characters): the website compliance scan run
+    # before submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.
     def create_brand(brand_data:, **opts)
       @client.require_params("brandData" => brand_data)
       token = opts[:token]
@@ -61,6 +63,8 @@ module SignalHouseSms
     # state a 2-letter state or province code. Any other group gets 400 if it sends any of the five. Such a brand is
     # DCA_PENDING until it's reviewed, then DCA_ACTIVE, or DCA_REJECTED with tollFree.rejectionReason saying why. Its
     # business details can't change after it's submitted, so a rejected brand is fixed by creating it again.
+    # brand_data may carry an optional complianceScanId (at most 64 characters): the website compliance scan run
+    # before submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.
     def create_toll_free_brand(brand_data:, **opts)
       @client.require_params("brandData" => brand_data)
       token = opts[:token]
@@ -81,6 +85,8 @@ module SignalHouseSms
     # POST /brand/short-code — create a local Short Code brand in PENDING_APPROVAL for manual review.
     # The route forces registrationType to SHORT_CODE and returns a synchronous 201 record with an
     # SCB-prefixed brandId.
+    # brand_data may carry an optional complianceScanId (at most 64 characters): the website compliance scan run
+    # before submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.
     def create_short_code_brand(brand_data:, **opts)
       @client.require_params("brandData" => brand_data)
       token = opts[:token]

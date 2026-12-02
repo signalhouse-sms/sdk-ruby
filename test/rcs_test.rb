@@ -261,6 +261,10 @@ check(query_of(path) == { "groupId" => "G1", "startDate" => "2026-11-01", "endDa
                           "templateVersion" => "3", "bulkId" => "B1", "fallbackReason" => "TTL_EXPIRED", "billingClass" => "RICH",
                           "deliveredChannel" => "sms", "isTest" => "false" },
       "get_messages forwards the RCS filters")
+all_messages.get_messages(group_id: "G1", include_total: true)
+check(query_of(client.calls.last[0]) == { "groupId" => "G1", "includeTotal" => "true" }, "get_messages serializes include_total")
+all_messages.get_dnc_records(group_id: "G1", include_total: true)
+check(path_of(client.calls.last[0]) == "/message/dnc" && query_of(client.calls.last[0]) == { "groupId" => "G1", "includeTotal" => "true" }, "get_dnc_records serializes include_total")
 
 webhooks = SignalHouseSms::Webhooks.new(client, false)
 webhooks.get_webhooks(group_id: "G1", endpoint_type: "Agent", agent_id: agent_id)

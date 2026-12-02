@@ -2,7 +2,7 @@
 
 Official Ruby SDK for the [SignalHouse](https://signalhouse.io) SMS/MMS messaging API.
 
-Full API reference and guides: https://app2.signalhouse.io/docs
+Full API reference and guides: https://docs.signalhouse.io
 
 ## Installation
 
@@ -270,7 +270,7 @@ client.users.admin.create_internal_user(
 | RCS Agents | `client.rcs.agents` | `create`, `list`, `get`, `update`, `validate`, `submit`, `archive`, `upload_asset` |
 | RCS Messages | `client.rcs.messages` | `send`, `validate`, `estimate`, `capabilities`, `get`, `list` |
 | Users | `client.users` | `get_users`, `create_user`, `create_service_user`, `update_user`, `delete_user`, `get_notification_preferences`, `update_notification_preferences` |
-| Users Admin | `client.users.admin` | `get_users`, `create_internal_user` |
+| Users Admin | `client.users.admin` | `get_users`, `get_user_filter_options`, `create_internal_user` |
 | Verify | `client.verify` | `check_sim_swap`, `start_number_verification`, `get_number_verification` (phone on mobile data for Number Verify; each answered check is billed) |
 | Webhooks | `client.webhooks` | `get_webhooks`, `create_webhook`, `update_webhook`, `delete_webhook` |
 

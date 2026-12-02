@@ -10,8 +10,10 @@ module SignalHouseSms
     end
 
     # POST /auth
-    # Returns { token }, or { mfaRequired: true, challengeId, ... } when the account has 2FA on, or
-    # { token, twoFactorSetupRequired: true } (a setup-only session) when the user's group requires 2FA
+    # The response's "data" is { token, role } (read the role as result["data"]["role"]; it is the
+    # signed-in user's role, for feature-gating), or
+    # { mfaRequired: true, challengeId, ... } when the account has 2FA on, or
+    # { token, role, twoFactorSetupRequired: true } (a setup-only session) when the user's group requires 2FA
     # and they haven't turned it on.
     # device_token (from verify_two_factor_challenge) skips 2FA on a trusted device.
     def login(email:, password:, device_token: nil, **opts)

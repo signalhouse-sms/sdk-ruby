@@ -10,10 +10,17 @@ module SignalHouseSms
     end
 
     # GET /user?...
-    def get_users(id: nil, group_id: nil, user_type: nil, **opts)
+    # group_ids, subgroup_ids and status (String or Array<String>) are staff-only and apply without id or group_id (else a 400):
+    # group_ids keeps users whose active group is one of these group IDs, subgroup_ids keeps users whose active group
+    # is the parent group of one of these subgroup IDs, status keeps users with one of these statuses (active, inactive).
+    # Each is sent as one query key per value.
+    def get_users(id: nil, group_id: nil, user_type: nil, group_ids: nil, subgroup_ids: nil, status: nil, **opts)
       token = opts[:token]
       headers = HttpClient.headers_for(opts)
-      qs = @client.get_query_string(id: id, groupId: group_id, userType: user_type)
+      qs = @client.get_query_string(id: id, groupId: group_id, userType: user_type,
+                                    groupIds: HttpClient.repeated(group_ids),
+                                    subgroupIds: HttpClient.repeated(subgroup_ids),
+                                    status: HttpClient.repeated(status))
       @client.request("/user#{qs}", method: :get, token: token, headers: headers)
     end
 
@@ -80,11 +87,29 @@ module SignalHouseSms
       end
 
       # GET /user?email=...&userType=...
-      def get_users(email: nil, user_type: nil, **opts)
+      # group_ids keeps users whose active group is one of these group IDs, subgroup_ids keeps users whose active
+      # group is the parent group of one of these subgroup IDs, status keeps users with one of these statuses
+      # (active, inactive). Each takes a String or Array<String> and is sent as one query key per value.
+      # They cannot be combined with email; the API rejects that with a 400.
+      def get_users(email: nil, user_type: nil, group_ids: nil, subgroup_ids: nil, status: nil, **opts)
         token = opts[:token]
         headers = HttpClient.headers_for(opts)
-        qs = @client.get_query_string(email: email, userType: user_type)
+        qs = @client.get_query_string(email: email, userType: user_type,
+                                      groupIds: HttpClient.repeated(group_ids),
+                                      subgroupIds: HttpClient.repeated(subgroup_ids),
+                                      status: HttpClient.repeated(status))
         @client.request("/user#{qs}", method: :get, token: token, headers: headers)
+      end
+
+      # GET /user/filter-options?search=...&limit=...
+      # Group and subgroup options for the admin users list filters, bounded and searchable.
+      # search is 3 to 100 characters matched against group and subgroup IDs and names; limit is the maximum
+      # options of each kind (1 to 100, default 25).
+      def get_user_filter_options(search: nil, limit: nil, **opts)
+        token = opts[:token]
+        headers = HttpClient.headers_for(opts)
+        qs = @client.get_query_string(search: search, limit: limit)
+        @client.request("/user/filter-options#{qs}", method: :get, token: token, headers: headers)
       end
 
       # POST /user/signalhouse

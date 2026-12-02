@@ -93,6 +93,8 @@ module SignalHouseSms
     # POST /campaign
     # Optional campaign_data[:sampleMediaIds] (10DLC only): up to 5 mediaId strings from
     # upload_sample_media, attached to the TCR campaign as sample MMS media for carrier review.
+    # campaign_data may carry an optional complianceScanId (at most 64 characters): the website compliance scan run
+    # before submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.
     def create_campaign(campaign_data:, **opts)
       @client.require_params("campaignData" => campaign_data)
       token = opts[:token]
@@ -110,6 +112,8 @@ module SignalHouseSms
     # privacyPolicyLink is required when the brand's tollFree.requiresPrivacyPolicy is true and neither the brand
     # nor the referenced Toll-Free landing page (tollFree.landingId) supplies one; termsAndConditionsLink likewise for
     # tollFree.requiresTermsAndConditions. Precedence: campaign, brand, landing page.
+    # campaign_data may carry an optional complianceScanId (at most 64 characters): the website compliance scan run
+    # before submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.
     def create_toll_free_campaign(campaign_data:, **opts)
       @client.require_params("campaignData" => campaign_data)
       token = opts[:token]
@@ -124,6 +128,8 @@ module SignalHouseSms
     # campaign_data[:shortCode][:screenshotUrl] (required; external URLs are rejected).
     # campaign_data[:shortCode][:optInUrl] (required) is the public HTTPS link to the live opt-in experience. Request or
     # register the campaign's Short Code separately through numbers.request_short_code_acquisition after creation.
+    # campaign_data may carry an optional complianceScanId (at most 64 characters): the website compliance scan run
+    # before submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.
     def create_short_code_campaign(campaign_data:, **opts)
       @client.require_params("campaignData" => campaign_data)
       token = opts[:token]

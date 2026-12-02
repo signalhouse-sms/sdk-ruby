@@ -128,6 +128,9 @@ module SignalHouseSms
     # requestedSenderId differs from companyName; quantity is always 1 and data.phoneNumbers carries the granted
     # sender (e.g. ["ACME"]) once APPROVED. Pass idempotency_key: to make a retry
     # safe. Returns 201 with the new registration.
+    # registration_data may also carry an optional top-level complianceScanId (at most 64 characters): the website
+    # compliance scan run before submitting. It is stored for Signal House registration analytics and never sent to a
+    # provider.
     def create_registration(registration_data:, **opts)
       @client.require_params("registrationData" => registration_data)
       @client.request("/registration", method: :post, body: registration_data, token: opts[:token], headers: HttpClient.headers_for(opts))

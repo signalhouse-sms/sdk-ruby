@@ -60,7 +60,12 @@ module SignalHouseSms
     # of one send), fallback_reason (NOT_CAPABLE, CARRIER_NOT_LAUNCHED, TTL_EXPIRED, RCS_ERROR, PROVIDER_ERROR, SMS_ONLY),
     # billing_class (RICH, RICH_MEDIA), delivered_channel (rcs, sms, mms) and is_test (true for test messages only, false
     # to leave them out).
-    def get_messages(id: nil, campaign_id: nil, registration_id: nil, brand_id: nil, subgroup_id: nil, group_id: nil, phone_number: nil, sender_phone_number: nil, recipient_phone_number: nil, status: nil, direction: nil, message_type: nil, channel: nil, region: nil, region_scopes: nil, carrier: nil, sentiment_label: nil, error_code: nil, start_date: nil, end_date: nil, sort_field: nil, sort_order: nil, page: nil, limit: nil, date_bounds: nil, template_id: nil, template_version: nil, bulk_id: nil, fallback_reason: nil, billing_class: nil, delivered_channel: nil, is_test: nil, **opts)
+    # include_total (true) makes the response { data, total, page, limit, totalPages, totalExact, partial, countError }
+    # instead of the array. total is the number of messages the filters match, counted on the analytics mirror, which can trail the list by seconds, so totalExact is false, except with id, where it is true (total 1, or 0 when no message matches); it is nil with countError
+    # "FILTER_NOT_COUNTABLE" when sender_phone_number or recipient_phone_number is set, or "COUNT_UNAVAILABLE" when the
+    # count could not run, and partial is true when start_date is before 2026-01-12, the first day
+    # the count covers.
+    def get_messages(id: nil, campaign_id: nil, registration_id: nil, brand_id: nil, subgroup_id: nil, group_id: nil, phone_number: nil, sender_phone_number: nil, recipient_phone_number: nil, status: nil, direction: nil, message_type: nil, channel: nil, region: nil, region_scopes: nil, carrier: nil, sentiment_label: nil, error_code: nil, start_date: nil, end_date: nil, sort_field: nil, sort_order: nil, page: nil, limit: nil, date_bounds: nil, template_id: nil, template_version: nil, bulk_id: nil, fallback_reason: nil, billing_class: nil, delivered_channel: nil, is_test: nil, include_total: nil, **opts)
       token = opts[:token]
       headers = HttpClient.headers_for(opts)
       qs = @client.get_query_string(
@@ -71,7 +76,7 @@ module SignalHouseSms
         errorCode: error_code, startDate: start_date, endDate: end_date,
         sortField: sort_field, sortOrder: sort_order, page: page, limit: limit, dateBounds: date_bounds,
         templateId: template_id, templateVersion: template_version, bulkId: bulk_id, fallbackReason: fallback_reason,
-        billingClass: billing_class, deliveredChannel: delivered_channel, isTest: is_test
+        billingClass: billing_class, deliveredChannel: delivered_channel, isTest: is_test, includeTotal: include_total
       )
       @client.request("/message#{qs}", method: :get, token: token, headers: headers)
     end
@@ -301,14 +306,17 @@ module SignalHouseSms
     # array of OR-ed branches { region:, channels:, brandId:?, campaignId:?, phoneNumber:? } (channels: tenDLC,
     # virtualLongCode, tollFree, shortCode, p2p), JSON-encoded for the query; a String is sent as-is and [] matches
     # nothing.
-    def get_dnc_records(group_id: nil, subgroup_id: nil, brand_id: nil, campaign_id: nil, registration_id: nil, phone_number: nil, carrier: nil, start_date: nil, end_date: nil, page: nil, limit: nil, sort_field: nil, sort_order: nil, channel: nil, region: nil, region_scopes: nil, date_bounds: nil, **opts)
+    # include_total (true) makes the response { data, total, page, limit, totalPages, totalExact, partial, countError }
+    # instead of the array. total is the number of records (counted in a separate read, so totalExact is false; keep paging while a page is full) the filters match, or nil with countError
+    # "COUNT_UNAVAILABLE" when the count could not run.
+    def get_dnc_records(group_id: nil, subgroup_id: nil, brand_id: nil, campaign_id: nil, registration_id: nil, phone_number: nil, carrier: nil, start_date: nil, end_date: nil, page: nil, limit: nil, sort_field: nil, sort_order: nil, channel: nil, region: nil, region_scopes: nil, date_bounds: nil, include_total: nil, **opts)
       token = opts[:token]
       headers = HttpClient.headers_for(opts)
       qs = @client.get_query_string(
         groupId: group_id, subgroupId: subgroup_id, brandId: brand_id,
         campaignId: campaign_id, registrationId: registration_id, phoneNumber: phone_number, carrier: carrier,
         startDate: start_date, endDate: end_date, page: page, limit: limit,
-        sortField: sort_field, sortOrder: sort_order, channel: channel, region: region, regionScopes: encode_region_scopes(region_scopes), dateBounds: date_bounds
+        sortField: sort_field, sortOrder: sort_order, channel: channel, region: region, regionScopes: encode_region_scopes(region_scopes), dateBounds: date_bounds, includeTotal: include_total
       )
       @client.request("/message/dnc#{qs}", method: :get, token: token, headers: headers)
     end
