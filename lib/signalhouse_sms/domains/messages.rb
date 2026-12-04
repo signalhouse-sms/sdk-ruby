@@ -356,6 +356,10 @@ module SignalHouseSms
     # gets "\nOpt out: sihou.io/o/{code}" appended by the server, counted in segments. A Short Code
     # sender permits exactly one 10+ digit recipient, and it must be a +1 (US/Canada) number (a bare 10-digit
     # number is treated as +1); the API rejects multiple recipients or a non-+1 recipient.
+    # Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a request whose recipients are all
+    # test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing test
+    # numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS; send them
+    # separately.
     def send_sms(sender_phone_number:, recipient_phone_numbers:, message_body:, status_callback_url: nil, enable_shortlink: false, filter_landlines_and_inactive_numbers: false, **opts)
       @client.require_params("senderPhoneNumber" => sender_phone_number, "recipientPhoneNumbers" => recipient_phone_numbers, "messageBody" => message_body)
       token = opts[:token]
@@ -440,6 +444,10 @@ module SignalHouseSms
     # sender_phone_number accepts a digits-only 5-6 digit Short Code or 10+ digit long number. A Short Code
     # sender permits exactly one 10+ digit recipient, and it must be a +1 (US/Canada) number (a bare 10-digit
     # number is treated as +1); the API rejects multiple recipients or a non-+1 recipient.
+    # Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a request whose recipients are all
+    # test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing test
+    # numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS; send them
+    # separately.
     def send_mms(sender_phone_number:, recipient_phone_numbers:, message_body:, media_urls: nil, status_callback_url: nil, enable_shortlink: false, enable_compression: true, filter_landlines_and_inactive_numbers: false, images: nil, **opts)
       @client.require_params("senderPhoneNumber" => sender_phone_number, "recipientPhoneNumbers" => recipient_phone_numbers)
       token = opts[:token]
@@ -469,6 +477,10 @@ module SignalHouseSms
     # are returned in insertedMessages with status "FAILED"; global Do Not Contact recipients are reported
     # in dncBlockedNumbers with no message record. Each FAILED message carries errorCode (campaign opt-out
     # is "OUT"; nil otherwise), also included on the FAILED status-callback payload.
+    # Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a request whose recipients are all
+    # test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing test
+    # numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS; send them
+    # separately.
     def send_group_message(sender_phone_number:, recipient_phone_numbers:, message_body:, media_urls: nil, status_callback_url: nil, enable_shortlink: false, enable_compression: true, filter_landlines_and_inactive_numbers: false, images: nil, **opts)
       @client.require_params("senderPhoneNumber" => sender_phone_number, "recipientPhoneNumbers" => recipient_phone_numbers)
       token = opts[:token]
