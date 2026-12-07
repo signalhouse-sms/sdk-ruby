@@ -75,8 +75,9 @@ module SignalHouseSms
     # PUT /group/ontraport
     # Connect (or reconnect) the group's Ontraport account. api_key and app_id are verified with a
     # read-only call to Ontraport before anything is stored; a bad pair raises rather than saving.
-    # Requires a Signal House Admin to have enabled featureFlags.ontraportIntegration for the group
-    # first (opt-in, off by default) - otherwise this raises a validation error.
+    # Requires featureFlags.ontraportIntegration to be on for the group - it defaults to true for new
+    # groups, but a Signal House Admin can turn it off as a kill switch, in which case this raises a
+    # validation error.
     def connect_ontraport(group_id:, api_key:, app_id:, **opts)
       @client.require_params("groupId" => group_id, "apiKey" => api_key, "appId" => app_id)
       token = opts[:token]

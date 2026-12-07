@@ -565,6 +565,7 @@ MESSAGES  (signal_house.messages)
     webhooks } and no message is recorded, sent or charged. Mixing test numbers with
     any other recipient is rejected with 400 and details.code
     MIXED_TEST_RECIPIENTS; send them separately.
+    details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
     Required: sender_phone_number, recipient_phone_numbers, message_body
 
   send_mms(sender_phone_number:, recipient_phone_numbers:,
@@ -577,6 +578,7 @@ MESSAGES  (signal_house.messages)
     webhooks } and no message is recorded, sent or charged. Mixing test numbers with
     any other recipient is rejected with 400 and details.code
     MIXED_TEST_RECIPIENTS; send them separately.
+    details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
     Uses multipart/form-data automatically.
     Required: sender_phone_number, recipient_phone_numbers, message_body
 
@@ -590,6 +592,7 @@ MESSAGES  (signal_house.messages)
     webhooks } and no message is recorded, sent or charged. Mixing test numbers with
     any other recipient is rejected with 400 and details.code
     MIXED_TEST_RECIPIENTS; send them separately.
+    details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
     Uses multipart/form-data automatically.
     Required: sender_phone_number, recipient_phone_numbers, message_body
 

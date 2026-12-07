@@ -245,6 +245,7 @@ module SignalHouseSms
     # error_code narrows the breakdown to a single failure reason: a numeric Infobip carrier code (as a string,
     # e.g. "607"), the Signal House campaign-opt-out code "OUT", or a no-code failure class (other, moderation,
     # att_limit, p2p_stop, campaign_opt_out, dnc_blocked, bind_hold_expired). Omitted: every reason.
+    # The response's page and limit are always Integers (the validated values, defaults 1 and 50).
     def get_analytics_by_error_code(group_id:, subgroup_id: nil, brand_id: nil, campaign_id: nil, registration_id: nil, phone_number: nil, carrier: nil, carrier_family: nil, start_date: nil, end_date: nil, page: nil, limit: nil, channel: nil, region: nil, region_scopes: nil, date_bounds: nil, error_code: nil, **opts)
       token = opts[:token]
       headers = HttpClient.headers_for(opts)
@@ -360,6 +361,7 @@ module SignalHouseSms
     # test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing test
     # numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS; send them
     # separately.
+    # details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
     def send_sms(sender_phone_number:, recipient_phone_numbers:, message_body:, status_callback_url: nil, enable_shortlink: false, filter_landlines_and_inactive_numbers: false, **opts)
       @client.require_params("senderPhoneNumber" => sender_phone_number, "recipientPhoneNumbers" => recipient_phone_numbers, "messageBody" => message_body)
       token = opts[:token]
@@ -448,6 +450,7 @@ module SignalHouseSms
     # test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing test
     # numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS; send them
     # separately.
+    # details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
     def send_mms(sender_phone_number:, recipient_phone_numbers:, message_body:, media_urls: nil, status_callback_url: nil, enable_shortlink: false, enable_compression: true, filter_landlines_and_inactive_numbers: false, images: nil, **opts)
       @client.require_params("senderPhoneNumber" => sender_phone_number, "recipientPhoneNumbers" => recipient_phone_numbers)
       token = opts[:token]
@@ -481,6 +484,7 @@ module SignalHouseSms
     # test numbers gets the response body { simulated: true, webhooks } and no message is recorded, sent or charged. Mixing test
     # numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS; send them
     # separately.
+    # details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
     def send_group_message(sender_phone_number:, recipient_phone_numbers:, message_body:, media_urls: nil, status_callback_url: nil, enable_shortlink: false, enable_compression: true, filter_landlines_and_inactive_numbers: false, images: nil, **opts)
       @client.require_params("senderPhoneNumber" => sender_phone_number, "recipientPhoneNumbers" => recipient_phone_numbers)
       token = opts[:token]
