@@ -112,13 +112,31 @@ compliance.get_file(file_id: "CF1/2", token: "session")
 path, options = client.calls.last
 check(path == "/compliance/files/CF1%2F2" && options[:method] == :get && options[:token] == "session" && !options.key?(:body), "get_file")
 
+compliance.get_measures(scope: "campaign", id: "C3PW9NE", days: "30", children: "number")
+path, options = client.calls.last
+check(path == "/compliance/measures?scope=campaign&id=C3PW9NE&days=30&children=number" && options[:method] == :get && !options.key?(:body),
+      "get_measures sends the given scope, id, range and breakdown")
+compliance.get_measures
+check(client.calls.last[0] == "/compliance/measures", "get_measures sends no query when nothing is given")
+compliance.get_measure_series(scope: "number", id: "15125550100", days: "14")
+check(client.calls.last[0] == "/compliance/measures/series?scope=number&id=15125550100&days=14", "get_measure_series")
+
+compliance.get_statuses(level: "number", ids: %w[15125550100 15125550101])
+path, options = client.calls.last
+check(path == "/compliance/statuses?level=number&ids=15125550100%2C15125550101" && options[:method] == :get, "get_statuses joins the ids")
+
+compliance.get_flagged_messages(days: "7", category: "Phishing", page: 2, limit: 25)
+check(client.calls.last[0] == "/compliance/flagged?days=7&category=Phishing&page=2&limit=25", "get_flagged_messages forwards the range, reason and page")
+
 [
   -> { compliance.get_case(case_id: nil) },
   -> { compliance.answer_requirement(case_id: nil, requirement_id: "CASE-12-1") },
   -> { compliance.answer_requirement(case_id: "CASE-12", requirement_id: nil) },
   -> { compliance.upload_file(case_id: nil, file: part) },
   -> { compliance.upload_file(case_id: "CASE-12", file: nil) },
-  -> { compliance.get_file(file_id: nil) }
+  -> { compliance.get_file(file_id: nil) },
+  -> { compliance.get_statuses(level: nil, ids: ["1"]) },
+  -> { compliance.get_statuses(level: "number", ids: nil) }
 ].each_with_index { |call, index| check(raises?(SignalHouseSms::ValidationError, &call), "required parameter #{index}") }
 
-puts "Compliance Ruby contracts passed (get_cases, get_case, answer_requirement, upload_file, get_file, validation)"
+puts "Compliance Ruby contracts passed (get_cases, get_case, answer_requirement, upload_file, get_file, get_measures, get_measure_series, get_statuses, get_flagged_messages, validation)"

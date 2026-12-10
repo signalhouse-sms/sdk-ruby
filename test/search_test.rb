@@ -66,10 +66,16 @@ lists.each do |expected_path, list|
   check(path == "#{expected_path}?groupId=G1&page=2", "#{expected_path} without search is unchanged: #{path}")
 end
 
+lists.slice("/campaign", "/number").each do |expected_path, list|
+  list.call(group_id: "G1", page: 1, limit: 25, include_total: true)
+  path, = client.calls.last
+  check(path == "#{expected_path}?groupId=G1&page=1&limit=25&includeTotal=true", "#{expected_path} sends include_total: #{path}")
+end
+
 wire = SignalHouseSms::HttpClient.new(base_url: "https://example.invalid", api_key: "k")
 qs = wire.get_query_string(region: %w[US GB], search: SignalHouseSms::HttpClient.repeated(%w[apex dental]))
 check(qs == "?region=US,GB&search=apex&search=dental", "other arrays stay comma-joined: #{qs}")
 check(wire.get_query_string(search: SignalHouseSms::HttpClient.repeated(nil), page: 1) == "?page=1", "nil search is left out")
 check(wire.get_query_string(search: SignalHouseSms::HttpClient.repeated([]), page: 1) == "?page=1", "empty search is left out")
 
-puts "Search Ruby contracts passed (get_subgroups, get_brands, get_campaigns, get_phone_numbers, repeated query values)"
+puts "Search Ruby contracts passed (get_subgroups, get_brands, get_campaigns, get_phone_numbers, repeated query values, include_total)"

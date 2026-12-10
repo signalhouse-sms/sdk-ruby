@@ -333,8 +333,10 @@ CAMPAIGNS  (signal_house.campaigns)
 --------------------------------------------------------------------------------
   get_campaigns(id: nil, brand_id: nil, subgroup_id: nil,
       group_id: nil, page: nil, limit: nil, status: nil, search: nil,
-      token: nil, headers: nil)
+      include_total: nil, token: nil, headers: nil)
     List campaigns with filters.
+    include_total: true, with group_id, page and limit, returns
+    { data, total, page, limit, totalPages } instead of the array.
     search: a String or an Array; each value is sent as its own search key,
     and every value must match. A value is free text or "field:term", where
     field is campaignId or brandId. Free text matches campaignId, and also
@@ -382,7 +384,7 @@ COMPLIANCE  (signal_house.compliance)
     you pass. groupId defaults to your active group. status: OPEN,
     LIFT_REQUESTED or CLOSED. stage: new, customer, ready, lift_requested or
     closed. objectType: CAMPAIGN, BRAND, NUMBER, RCS_AGENT or SUBGROUP.
-    suspended: true for cases with an open suspension or hold, false for the
+    suspended: true for cases with an open suspension, false for the
     rest. from/to: ISO 8601 bounds on when the case opened. sort: createdAt
     (default), fixBy or severity. limit: 1-200.
     Returns { data, total, page, limit, totalPages,
@@ -412,6 +414,39 @@ COMPLIANCE  (signal_house.compliance)
   get_file(file_id:, token: nil, headers: nil)
     GET /compliance/files/:fileId. Downloads the file; the bytes come back as
     data["rawBody"]. Roles: api, admin, developer, billing, user.
+
+  get_measures(group_id: nil, scope: nil, id: nil, days: nil, children: nil,
+      token: nil, headers: nil)
+    GET /compliance/measures. One entity's measures against Signal House's
+    lines for today, 7, 30 or 90 days: messaging and voice counts and judged
+    measures, the 7-day health, the standing (good, over, suspended or idle)
+    and, for your group, openItems. scope: group (default), subgroup, brand,
+    campaign or number; id is required unless scope is group. children adds a
+    breakdown by subgroup, brand, campaign or number.
+    Roles: api, admin, developer, billing, user.
+
+  get_measure_series(group_id: nil, scope: nil, id: nil, days: nil,
+      token: nil, headers: nil)
+    GET /compliance/measures/series. Daily message counts for the entity and
+    your group over 14, 30 (default) or 90 days, the lines, and the entity's
+    suspensions in the range. Returns { scope, id, days, points, lines,
+    suspensions }. Roles: api, admin, developer, billing, user.
+
+  get_statuses(level:, ids:, group_id: nil, days: nil, token: nil,
+      headers: nil)
+    GET /compliance/statuses. The standing of up to 100 subgroups, brands,
+    campaigns or numbers in one request, keyed by id. level: subgroup, brand,
+    campaign or number. ids is sent as one comma-separated value. Numbers also
+    return calls: { places, blocked, labels }. Returns { days, statuses }.
+    Roles: api, admin, developer, billing, user.
+
+  get_flagged_messages(group_id: nil, days: nil, category: nil, page: nil,
+      limit: nil, token: nil, headers: nil)
+    GET /compliance/flagged. The messages the content check stopped before
+    sending, newest first, with the count per reason. The recipient shows only
+    its last 4 digits. limit: 1-100. Returns { data, total, page, limit,
+    totalPages, categories, counts }.
+    Roles: api, admin, developer, billing, user.
 
 
 GROUPS  (signal_house.groups)
@@ -622,9 +657,11 @@ NUMBERS  (signal_house.numbers)
   get_phone_numbers(phone_number: nil, campaign_id: nil,
       registration_id: nil, brand_id: nil, subgroup_id: nil, group_id: nil,
       page: nil, limit: nil, current_toll_free_carrier: nil, released: nil,
-      search: nil, token: nil, headers: nil)
+      search: nil, include_total: nil, token: nil, headers: nil)
     List your phone numbers with filters.
     registration_id: filter to numbers provisioned under this registration.
+    include_total: true, with group_id, page and limit, returns
+    { data, total, page, limit, totalPages } instead of the array.
     current_toll_free_carrier: true, with group_id or subgroup_id, returns only
     toll-free numbers from the group's current toll-free carrier, the ones a new
     toll-free campaign in that group can use.

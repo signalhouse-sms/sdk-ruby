@@ -259,9 +259,10 @@ client.users.admin.create_internal_user(
 | Brands | `client.brands` | `get_brands`, `get_external_vetting`, `create_brand`, `create_toll_free_brand`, `get_toll_free_requirements`, `transfer_brand`, `create_external_vetting`, `update_brand`, `revet_brand`, `delete_brand`, `get_caller_name`, `set_caller_name`, `delete_caller_name` (`get_brands` takes `search:`, one term or an Array of terms that must all match) |
 | Campaigns | `client.campaigns` | `get_campaigns`, `create_campaign`, `update_campaign`, `delete_campaign` (`get_campaigns` takes `search:`, one term or an Array of terms that must all match) |
 | Campaigns Admin | `client.campaigns.admin` | `approve_campaign`, `reject_campaign` |
-| Compliance | `client.compliance` | `get_cases`, `get_case`, `answer_requirement`, `upload_file`, `get_file` (Signal House opens, works and closes cases; you answer their requirements) |
+| Compliance | `client.compliance` | `get_cases`, `get_case`, `answer_requirement`, `upload_file`, `get_file`, `get_measures`, `get_measure_series`, `get_statuses`, `get_flagged_messages` (Signal House opens, works and closes cases; you answer their requirements) |
 | Groups | `client.groups` | `get_group`, `update_group`, `get_sso_configuration`, `save_sso_connection`, `delete_sso_connection`, `get_ontraport_connection`, `connect_ontraport`, `disconnect_ontraport`, `regenerate_ontraport_webhook_token`, `add_sso_domain`, `verify_sso_domain`, `remove_sso_domain` |
 | Groups Admin | `client.groups.admin` | `get_groups`, `create_group`, `delete_group` |
+| Insights | `client.insights` | `get_insight_report`, `get_reply_insights`, `get_message_insight` (AI Insights reads on `/insights`; 404 until AI Insights is enabled) |
 | Landings | `client.landings` | `get_landings`, `get_public_landing`, `create_landing`, `update_landing`, `get_landing_by_brand_id`, `delete_landing` |
 | Messages | `client.messages` | `get_messages`, `get_analytics`, `send_sms`, `send_mms`, `send_group_message`, `get_p2p_batch` (deprecated: P2P is retired and answers 410) |
 | Notifications | `client.notifications` | `get_notifications`, `update_notification_status`, `delete_notification` |

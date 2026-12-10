@@ -19,7 +19,7 @@ module SignalHouseSms
     # @param object_type [String, nil] CAMPAIGN, BRAND, NUMBER, RCS_AGENT or SUBGROUP
     # @param object_id [String, nil] The object's id
     # @param subgroup_id [String, nil] Only cases in this subgroup
-    # @param suspended [Boolean, nil] true for cases with an open suspension or hold, false for the rest
+    # @param suspended [Boolean, nil] true for cases with an open suspension, false for the rest
     # @param from [String, nil] Opened on or after this ISO 8601 time
     # @param to [String, nil] Opened on or before this ISO 8601 time
     # @param sort [String, nil] createdAt (the API default), fixBy or severity
@@ -90,6 +90,63 @@ module SignalHouseSms
       @client.require_params("fileId" => file_id)
       safe_file_id = CGI.escape(file_id.to_s)
       @client.request("/compliance/files/#{safe_file_id}", method: :get, token: opts[:token], headers: HttpClient.headers_for(opts))
+    end
+
+    # GET /compliance/measures — one entity's compliance measures for a range: counts, the period before, each measure
+    # against Signal House's lines, the 7-day health, the standing and, for your group, the open items.
+    # Roles: api, admin, developer, billing, user.
+    #
+    # @param group_id [String, nil] A group you can view; nil uses your active group
+    # @param scope [String, nil] group (the API default), subgroup, brand, campaign or number
+    # @param id [String, nil] The subgroup, brand, campaign or number; required unless scope is group
+    # @param days [String, nil] today, 7 (the API default), 30 or 90; each counts today
+    # @param children [String, nil] Also break the entity down by subgroup, brand, campaign or number
+    # @return [Hash] {scope, id, groupId, days, window, updatedAt, entity, messaging, voice, health, standing, openItems?, children?}
+    def get_measures(group_id: nil, scope: nil, id: nil, days: nil, children: nil, **opts)
+      qs = @client.get_query_string(groupId: group_id, scope: scope, id: id, days: days, children: children)
+      @client.request("/compliance/measures#{qs}", method: :get, token: opts[:token], headers: HttpClient.headers_for(opts))
+    end
+
+    # GET /compliance/measures/series — daily message counts for one entity and its group, for a trend chart, with the
+    # entity's suspensions in the range. Roles: api, admin, developer, billing, user.
+    #
+    # @param group_id [String, nil] A group you can view; nil uses your active group
+    # @param scope [String, nil] group (the API default), subgroup, brand, campaign or number
+    # @param id [String, nil] The subgroup, brand, campaign or number; required unless scope is group
+    # @param days [String, nil] 14, 30 (the API default) or 90
+    # @return [Hash] {scope, id, days, points, lines, suspensions}
+    def get_measure_series(group_id: nil, scope: nil, id: nil, days: nil, **opts)
+      qs = @client.get_query_string(groupId: group_id, scope: scope, id: id, days: days)
+      @client.request("/compliance/measures/series#{qs}", method: :get, token: opts[:token], headers: HttpClient.headers_for(opts))
+    end
+
+    # GET /compliance/statuses — the compliance standing of each item on one page of a list, from one request. Numbers
+    # also return calls: {places, blocked, labels}. Roles: api, admin, developer, billing, user.
+    #
+    # @param level [String] subgroup, brand, campaign or number
+    # @param ids [Array<String>] Up to 100 ids of that level, sent as one comma-separated value
+    # @param group_id [String, nil] A group you can view; nil uses your active group
+    # @param days [String, nil] today, 7 (the API default), 30 or 90
+    # @return [Hash] {days, statuses}, keyed by id
+    # @raise [SignalHouseSms::ValidationError] If level or ids is missing
+    def get_statuses(level:, ids:, group_id: nil, days: nil, **opts)
+      @client.require_params("level" => level, "ids" => ids)
+      qs = @client.get_query_string(groupId: group_id, level: level, ids: Array(ids).join(","), days: days)
+      @client.request("/compliance/statuses#{qs}", method: :get, token: opts[:token], headers: HttpClient.headers_for(opts))
+    end
+
+    # GET /compliance/flagged — the messages Signal House's content check stopped before sending, newest first. The
+    # recipient shows only its last 4 digits. Roles: api, admin, developer, billing, user.
+    #
+    # @param group_id [String, nil] A group you can view; nil uses your active group
+    # @param days [String, nil] today, 7 (the API default), 30 or 90
+    # @param category [String, nil] Only this reason, for example Phishing
+    # @param page [Integer, nil] Page number, from 1
+    # @param limit [Integer, nil] Messages per page, 1-100
+    # @return [Hash] {data, total, page, limit, totalPages, categories, counts}
+    def get_flagged_messages(group_id: nil, days: nil, category: nil, page: nil, limit: nil, **opts)
+      qs = @client.get_query_string(groupId: group_id, days: days, category: category, page: page, limit: limit)
+      @client.request("/compliance/flagged#{qs}", method: :get, token: opts[:token], headers: HttpClient.headers_for(opts))
     end
   end
 end
