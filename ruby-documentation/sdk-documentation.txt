@@ -512,6 +512,44 @@ GROUPS  (signal_house.groups)
     Sends a DELETE to /group/sso/domains/:domain?groupId=...
 
 
+INSIGHTS  (signal_house.insights)
+--------------------------------------------------------------------------------
+  Roles: api, admin, developer, billing, user. Rates are percentages, unrounded;
+  responseRate is replies per 100 sends, so it goes above 100 when replies
+  outnumber sends. Text with emphasis is { text, highlights }, each highlight a
+  { start, end } range in Unicode code points (end exclusive). The routes return
+  404 until AI Insights is enabled on the API.
+
+  get_insight_report(level:, group_id: nil, id: nil, window_days: nil,
+      start_date: nil, end_date: nil, date_bounds: nil, token: nil,
+      headers: nil)
+    GET /insights. The AI Insights report for one campaign, brand, subgroup or
+    the whole account. level is "account", "subgroup", "brand" or "campaign"
+    (required); id is required below the account level. window_days is 1, 7
+    or 30 (default 7). Without start_date and end_date, the figures come from
+    the hourly report (UTC days); with both, they are read for your own dates
+    (date_bounds "day", the default, or "exact"). status is ready, collecting
+    or disabled.
+
+  get_reply_insights(group_id: nil, start_date: nil, end_date: nil,
+      date_bounds: nil, subgroup_id: nil, brand_id: nil, campaign_id: nil,
+      phone_number: nil, carrier: nil, channel: nil, region: nil,
+      token: nil, headers: nil)
+    GET /insights/replies. What the replies in a date range were about: counts,
+    sentiment, themes by intent and up to 3 notable items. start_date and
+    end_date are required by the API; the range is at most 31 days. Filters
+    work as on messages.get_analytics.
+    Multi-value filters are comma-joined strings, except
+    carrier, an array sent as repeated keys, because a comma is read as part
+    of a carrier name.
+
+  get_message_insight(id:, group_id: nil, token: nil, headers: nil)
+    GET /insights/message. The AI read of one message by its _id: a reply's
+    intent and, when matched, the message it answered; a sent message's
+    template figures for the last 7 days. status is ready or disabled.
+    Required: id.
+
+
 LANDINGS  (signal_house.landings)
 --------------------------------------------------------------------------------
   get_landings(landing_id: nil, token: nil, headers: nil)
