@@ -11,8 +11,8 @@ module SignalHouseSms
   end
 
   class ValidationError < Error
-    def initialize(param_name)
-      super("Missing required parameter: #{param_name}", status: 400)
+    def initialize(param_name, message: nil)
+      super(message || "Missing required parameter: #{param_name}", status: 400)
     end
   end
 end

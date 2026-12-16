@@ -343,9 +343,13 @@ module SignalHouseSms
     # Pause an agent on one conversation (its number + one contact). The agent stops answering
     # that contact on that number until the conversation is resumed; there is no timer. The
     # conversation's pending replies are rejected. Pausing a paused conversation keeps the
-    # original pause. channel must be "sms"; endpoint_value and contact_identifier are 10 to 15
+    # original pause, unless the number's previous owner left it: that pause is replaced.
+    # channel must be "sms"; endpoint_value and contact_identifier are 10 to 15
     # digits, country code included, no "+". pause_data accepts reason ("human_reply" or
-    # "manual", the default). Returns the pause.
+    # "manual", the default) and expectedSubgroupId, the subgroup you believe the number's agent
+    # belongs to: if the number belongs to another subgroup, the call returns 409 and changes
+    # nothing. Leaving the key out pauses with no owner check, so do not drop it when an owner
+    # lookup came back empty; nil is sent, and the API refuses it. Returns the pause.
     # Allowed roles: api, admin, developer, billing, user.
     def pause_agent_conversation(channel:, endpoint_value:, contact_identifier:, pause_data: {}, **opts)
       @client.require_params("channel" => channel, "endpointValue" => endpoint_value, "contactIdentifier" => contact_identifier)
@@ -357,18 +361,27 @@ module SignalHouseSms
       @client.request("/agent/pauses/#{safe_channel}/#{safe_endpoint_value}/#{safe_contact_identifier}", method: :put, body: pause_data || {}, token: token, headers: headers)
     end
 
-    # DELETE /agent/pauses/:channel/:endpointValue/:contactIdentifier
+    # DELETE /agent/pauses/:channel/:endpointValue/:contactIdentifier?expectedSubgroupId=...
     # Resume an agent on a paused conversation, so it answers the contact's next text again.
+    # expected_subgroup_id is the subgroup you believe owns the pause: if the pause or the number
+    # belongs to another subgroup, the call returns 409 and changes nothing. nil resumes with no
+    # owner check, so do not pass the result of an owner lookup that came back empty. A value
+    # that is not a String raises ValidationError.
     # Returns the removed pause.
     # Allowed roles: api, admin, developer, billing, user.
-    def resume_agent_conversation(channel:, endpoint_value:, contact_identifier:, **opts)
+    def resume_agent_conversation(channel:, endpoint_value:, contact_identifier:, expected_subgroup_id: nil, **opts)
       @client.require_params("channel" => channel, "endpointValue" => endpoint_value, "contactIdentifier" => contact_identifier)
+      unless expected_subgroup_id.nil? || expected_subgroup_id.is_a?(String)
+        raise ValidationError.new("expectedSubgroupId", message: "expectedSubgroupId must be a String")
+      end
+
       token = opts[:token]
       headers = HttpClient.headers_for(opts)
       safe_channel = CGI.escape(channel.to_s)
       safe_endpoint_value = CGI.escape(endpoint_value.to_s)
       safe_contact_identifier = CGI.escape(contact_identifier.to_s)
-      @client.request("/agent/pauses/#{safe_channel}/#{safe_endpoint_value}/#{safe_contact_identifier}", method: :delete, token: token, headers: headers)
+      qs = @client.get_query_string(expectedSubgroupId: expected_subgroup_id)
+      @client.request("/agent/pauses/#{safe_channel}/#{safe_endpoint_value}/#{safe_contact_identifier}#{qs}", method: :delete, token: token, headers: headers)
     end
 
     # GET /agent/drafts?groupId=...&subgroupId=...&agentProfileId=...&status=...&page=...&limit=...

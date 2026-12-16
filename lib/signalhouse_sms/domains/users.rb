@@ -46,6 +46,10 @@ module SignalHouseSms
     # PUT /user/:id
     # For a customer API key, "allowedIps" / "allowedCountries" / "allowedDestinationCountries" replace its restrictions ([] removes one);
     # this needs an interactive admin or developer session, so an API key cannot change its own.
+    # Setting "status" to "inactive" on an API key revokes it permanently: a revoked key cannot be reactivated.
+    # A developer may only revoke a customer API key in the developer's active group or change its restrictions, from an interactive
+    # session (not a connector token); a developer cannot reactivate a key, change any other field, or update a
+    # human user.
     def update_user(id:, data:, **opts)
       @client.require_params("id" => id, "data" => data)
       token = opts[:token]
