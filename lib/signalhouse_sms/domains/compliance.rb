@@ -101,9 +101,15 @@ module SignalHouseSms
     # @param id [String, nil] The subgroup, brand, campaign or number; required unless scope is group
     # @param days [String, nil] today, 7 (the API default), 30 or 90; each counts today
     # @param children [String, nil] Also break the entity down by subgroup, brand, campaign or number
-    # @return [Hash] {scope, id, groupId, days, window, updatedAt, entity, messaging, voice, health, standing, openItems?, children?}
-    def get_measures(group_id: nil, scope: nil, id: nil, days: nil, children: nil, **opts)
-      qs = @client.get_query_string(groupId: group_id, scope: scope, id: id, days: days, children: children)
+    # @param children_sort_by [String, nil] With children: name, standing, outbound, spamReportedNumbers, optOutRate,
+    #   carrierFilteringRate, flaggedRate or optOutSends
+    # @param children_sort_order [String, nil] Direction of children_sort_by: asc or desc (the API default)
+    # @param include_calling_tables [Boolean, nil] true also returns calling: the numbers that placed calls, riskiest
+    #   first, and the same calls per subgroup
+    # @return [Hash] {scope, id, groupId, days, window, updatedAt, entity, messaging, voice, health, standing, openItems?, children?, calling?}
+    def get_measures(group_id: nil, scope: nil, id: nil, days: nil, children: nil, children_sort_by: nil, children_sort_order: nil, include_calling_tables: nil, **opts)
+      qs = @client.get_query_string(groupId: group_id, scope: scope, id: id, days: days, children: children, childrenSortBy: children_sort_by,
+                                    childrenSortOrder: children_sort_order, includeCallingTables: include_calling_tables)
       @client.request("/compliance/measures#{qs}", method: :get, token: opts[:token], headers: HttpClient.headers_for(opts))
     end
 

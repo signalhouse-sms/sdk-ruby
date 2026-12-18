@@ -20,8 +20,10 @@ module SignalHouseSms
     # campaign ID or _id of that brand (required before submit). The agent's subgroup is the brand's. agent is the
     # profile { name, description, color, logoUrl, heroUrl, phone, website, email, phoneLabel, websiteLabel, emailLabel
     # (captions, max 40; submit defaults them to Call, Website and Email), privacyPolicyUrl, termsUrl }; consent is the
-    # launch text, every field required before the launch request, and blank consent fields fill from the linked
-    # campaign; contact is { firstName, lastName, role, email, mobile }, the individual at the brand the carrier
+    # launch text, every field but launchUseCases required before the launch request, and blank consent fields fill from
+    # the linked campaign; consent's launchUseCases is what the launch request says the agent sends, 1-5 of ALERTS, CHAT,
+    # DONATION, EDUCATION, FRAUD_ALERTS, PROMOTIONAL_MARKETING, PUBLIC_SERVICE_ANNOUNCEMENT, TWO_FACTOR_AUTHENTICATION,
+    # VOTING_POLLING, POLITICAL, M2M and SWEEPSTAKES_CONTEST, and defaults from use_case; contact is { firstName, lastName, role, email, mobile }, the individual at the brand the carrier
     # partner's reviewers may write to, required in full before the launch request. use_case
     # is OTP, TRANSACTIONAL, PROMOTIONAL or MULTI_USE (required before submit); billing_category is
     # NON_CONVERSATIONAL (default, per message) or CONVERSATIONAL (per interactive session); default_fallback is { mode, channel, from }; excluded_carriers

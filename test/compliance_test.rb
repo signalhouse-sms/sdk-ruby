@@ -118,6 +118,9 @@ check(path == "/compliance/measures?scope=campaign&id=C3PW9NE&days=30&children=n
       "get_measures sends the given scope, id, range and breakdown")
 compliance.get_measures
 check(client.calls.last[0] == "/compliance/measures", "get_measures sends no query when nothing is given")
+compliance.get_measures(children: "number", children_sort_by: "optOutRate", children_sort_order: "asc", include_calling_tables: true)
+check(client.calls.last[0] == "/compliance/measures?children=number&childrenSortBy=optOutRate&childrenSortOrder=asc&includeCallingTables=true",
+      "get_measures sends the breakdown sort and the calling tables flag")
 compliance.get_measure_series(scope: "number", id: "15125550100", days: "14")
 check(client.calls.last[0] == "/compliance/measures/series?scope=number&id=15125550100&days=14", "get_measure_series")
 

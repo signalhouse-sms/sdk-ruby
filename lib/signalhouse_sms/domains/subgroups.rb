@@ -10,10 +10,15 @@ module SignalHouseSms
     # search (a String or an Array) narrows the list; every value must match, and each is sent as its own search key.
     # A value is free text or "field:term", where field is subgroupId, subgroupName or subgroupCompanyName. Each term
     # is 3 to 100 characters; at most 5 values.
-    def get_subgroups(id: nil, group_id: nil, page: nil, limit: nil, search: nil, **opts)
+    # sort_by, with group_id: subgroupId (the default order), subgroupName, createdAt or status. sort_order: asc or
+    # desc (the API default).
+    # include_total: true, with group_id, page and limit, returns { data, total, page, limit, totalPages } instead of
+    # the array.
+    def get_subgroups(id: nil, group_id: nil, page: nil, limit: nil, search: nil, sort_by: nil, sort_order: nil, include_total: nil, **opts)
       token = opts[:token]
       headers = HttpClient.headers_for(opts)
-      qs = @client.get_query_string(id: id, groupId: group_id, page: page, limit: limit, search: HttpClient.repeated(search))
+      qs = @client.get_query_string(id: id, groupId: group_id, page: page, limit: limit, search: HttpClient.repeated(search),
+                                    sortBy: sort_by, sortOrder: sort_order, includeTotal: include_total)
       @client.request("/subgroup#{qs}", method: :get, token: token, headers: headers)
     end
 

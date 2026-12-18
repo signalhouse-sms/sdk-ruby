@@ -41,11 +41,13 @@ module SignalHouseSms
     # also brandId on a staff read of every campaign. Each term is 3 to 100 characters; at most 5 values.
     # include_total: true, with group_id, page and limit, returns { data, total, page, limit, totalPages } instead of
     # the array.
-    def get_campaigns(id: nil, brand_id: nil, subgroup_id: nil, group_id: nil, page: nil, limit: nil, status: nil, registration_type: nil, search: nil, include_total: nil, **opts)
+    # sort_by, with group_id or on a staff read of every campaign: createdAt, campaignId, brandId, groupId, subgroupId,
+    # usecase or status. Without it a group's list is in campaignId order. sort_order: asc or desc (the API default).
+    def get_campaigns(id: nil, brand_id: nil, subgroup_id: nil, group_id: nil, page: nil, limit: nil, status: nil, registration_type: nil, search: nil, include_total: nil, sort_by: nil, sort_order: nil, **opts)
       token = opts[:token]
       headers = HttpClient.headers_for(opts)
       qs = @client.get_query_string(id: id, brandId: brand_id, subgroupId: subgroup_id, groupId: group_id, page: page, limit: limit, status: status, registrationType: registration_type,
-                                    search: HttpClient.repeated(search), includeTotal: include_total)
+                                    search: HttpClient.repeated(search), includeTotal: include_total, sortBy: sort_by, sortOrder: sort_order)
       @client.request("/campaign#{qs}", method: :get, token: token, headers: headers)
     end
 

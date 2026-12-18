@@ -72,6 +72,13 @@ lists.slice("/campaign", "/number").each do |expected_path, list|
   check(path == "#{expected_path}?groupId=G1&page=1&limit=25&includeTotal=true", "#{expected_path} sends include_total: #{path}")
 end
 
+{ "/subgroup" => { include_total: true }, "/campaign" => {}, "/number" => { status: "READY" } }.each do |expected_path, extra|
+  lists.fetch(expected_path).call(group_id: "G1", sort_by: "createdAt", sort_order: "desc", **extra)
+  path, = client.calls.last
+  sent = { "/subgroup" => [["includeTotal", "true"]], "/campaign" => [], "/number" => [["status", "READY"]] }.fetch(expected_path)
+  check(pairs_of(path).sort == ([["groupId", "G1"], ["sortBy", "createdAt"], ["sortOrder", "desc"]] + sent).sort, "#{expected_path} sends the sort: #{path}")
+end
+
 wire = SignalHouseSms::HttpClient.new(base_url: "https://example.invalid", api_key: "k")
 qs = wire.get_query_string(region: %w[US GB], search: SignalHouseSms::HttpClient.repeated(%w[apex dental]))
 check(qs == "?region=US,GB&search=apex&search=dental", "other arrays stay comma-joined: #{qs}")

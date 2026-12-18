@@ -37,12 +37,16 @@ module SignalHouseSms
     # number's digits. Each term is 3 to 100 characters; at most 5 values.
     # include_total: true, with group_id, page and limit, returns { data, total, page, limit, totalPages } instead of
     # the array.
-    def get_phone_numbers(phone_number: nil, campaign_id: nil, registration_id: nil, brand_id: nil, subgroup_id: nil, group_id: nil, page: nil, limit: nil, current_toll_free_carrier: nil, released: nil, search: nil, include_total: nil, **opts)
+    # status, with group_id, keeps one status: PENDING, IN_PROGRESS, READY, DEACTIVATED, PENDING_RELEASE or RELEASED.
+    # RELEASED needs released: true, and released: true takes no other status.
+    # sort_by, with group_id: phoneNumber (the default order), createdAt, status or campaignId. sort_order: asc or desc
+    # (the API default).
+    def get_phone_numbers(phone_number: nil, campaign_id: nil, registration_id: nil, brand_id: nil, subgroup_id: nil, group_id: nil, page: nil, limit: nil, current_toll_free_carrier: nil, released: nil, search: nil, include_total: nil, status: nil, sort_by: nil, sort_order: nil, **opts)
       token = opts[:token]
       headers = HttpClient.headers_for(opts)
       qs = @client.get_query_string(phoneNumber: phone_number, campaignId: campaign_id, registrationId: registration_id, brandId: brand_id, subgroupId: subgroup_id, groupId: group_id, page: page, limit: limit,
                                     currentTollFreeCarrier: current_toll_free_carrier, released: released, search: HttpClient.repeated(search),
-                                    includeTotal: include_total)
+                                    includeTotal: include_total, status: status, sortBy: sort_by, sortOrder: sort_order)
       @client.request("/number#{qs}", method: :get, token: token, headers: headers)
     end
 
