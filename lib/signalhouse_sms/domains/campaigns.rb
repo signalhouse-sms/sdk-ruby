@@ -36,6 +36,10 @@ module SignalHouseSms
     # carrier, so `status` stays ACTIVE. Subscribe to the CAMPAIGN_SUSPENDED / CAMPAIGN_UNSUSPENDED webhook events
     # to be told when an entry opens or is lifted.
     #
+    # On a CNP campaign (its `cnp` field is set), `brandId` is the TCR brand ID and there is no Signal House
+    # brand record for it, so the brand's details are in `cnp.brand`: `{ brandId, displayName, companyName,
+    # entityType, website, email, phone }`.
+    #
     # search (a String or an Array) narrows the list; every value must match, and each is sent as its own search key.
     # A value is free text or "field:term", where field is campaignId or brandId. Free text matches campaignId, and
     # also brandId on a staff read of every campaign. Each term is 3 to 100 characters; at most 5 values.
@@ -92,6 +96,26 @@ module SignalHouseSms
       headers = HttpClient.headers_for(opts)
       qs = @client.get_query_string(groupId: group_id)
       @client.request("/campaign/throughput-usage#{qs}", method: :get, token: token, headers: headers)
+    end
+
+    # List an account's CNP campaigns, newest share first. A CNP campaign is one a CSP registered in its own TCR account
+    # and shared with Signal House; it shows up here only after Signal House staff approve or decline it for this
+    # account. Roles: api, admin, developer, billing, user.
+    #
+    # Returns { data, total, page, limit, totalPages }. Each row is { campaignId, cspId, cspName, sharedAt, tcrStatus,
+    # sharingStatus, reviewStatus, reviewedAt, decline, withdrawnAt, withdrawnReason, brand, usecase, description,
+    # campaign }; decline is { explanation, rejectionCategories, declinedAt } or nil, and campaign is { status,
+    # electedAt, submissionQueuedAt, lastError, recheckRequestedAt } or nil when this account has no campaign for it.
+    # limit defaults to 25, at most 100.
+    #
+    # GET /campaign/cnp/group/:groupId?page=...&limit=...
+    def get_group_cnp_campaigns(group_id:, page: nil, limit: nil, **opts)
+      @client.require_params("groupId" => group_id)
+      token = opts[:token]
+      headers = HttpClient.headers_for(opts)
+      safe_group_id = CGI.escape(group_id.to_s)
+      qs = @client.get_query_string(page: page, limit: limit)
+      @client.request("/campaign/cnp/group/#{safe_group_id}#{qs}", method: :get, token: token, headers: headers)
     end
 
     # POST /campaign
@@ -232,6 +256,9 @@ module SignalHouseSms
     # optInImageURLs, optIns, multiNumberReason, useCases, channels, landingId); phoneNumbers cannot be changed — Toll-Free numbers
     # are locked to their campaign. For a 10DLC campaign, an optional :sampleMediaIds list (up to 5
     # mediaId strings from upload_sample_media) sets the sample MMS media for carrier review.
+    # For a CNP campaign (its cnp field is set), only tag can change; any other field returns 400 "This is a CNP
+    # campaign registered in your own TCR account. Change it in TCR and we'll pick up the changes automatically. Only
+    # the tag can be changed here."
     def update_campaign(campaign_id:, campaign_data:, **opts)
       @client.require_params("campaignId" => campaign_id)
       token = opts[:token]
@@ -241,6 +268,8 @@ module SignalHouseSms
     end
 
     # DELETE /campaign/:campaignId
+    # For a CNP campaign, customers get 400 "This is a CNP campaign registered in your own TCR account. To stop it,
+    # deactivate it in TCR and we'll expire it here automatically." Signal House staff can delete it.
     def delete_campaign(campaign_id:, **opts)
       @client.require_params("campaignId" => campaign_id)
       token = opts[:token]
@@ -250,6 +279,9 @@ module SignalHouseSms
     end
 
     # POST /campaign/appealDcaRejection/:campaignId
+    # For a CNP campaign, only Signal House staff can appeal; customers get 400 "This is a CNP campaign. Update it in
+    # your TCR account and our team will resubmit it for you." Staff can also resubmit a CNP campaign in
+    # TCR_UPSTREAM_FAILED, DCA_DRAFT, DCA_DRAFT_FAILED or DCA_REGISTER_FAILED.
     def appeal_dca_rejection(campaign_id:, **opts)
       @client.require_params("campaignId" => campaign_id)
       token = opts[:token]
@@ -260,6 +292,8 @@ module SignalHouseSms
     end
 
     # POST /campaign/nudge/:campaignId
+    # A CNP campaign can't be nudged: every role gets 400 "This is a CNP campaign registered in your own TCR account,
+    # so it can't be nudged from here."
     def nudge_dca_for_campaign(campaign_id:, **opts)
       @client.require_params("campaignId" => campaign_id)
       token = opts[:token]

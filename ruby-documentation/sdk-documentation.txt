@@ -59,7 +59,7 @@ IDEMPOTENT REQUESTS
 --------------------------------------------------------------------------------
   Pass the "idempotency_key" keyword argument to make a create, update or
   delete safe to retry. The SDK sends it as the Idempotency-Key header. A
-  retry with the same key and the same request replays the first response,
+  retry with the same key and the same request replays the stored result,
   marked with the response header Idempotent-Replayed: true, instead of
   running the request again.
 
@@ -345,27 +345,58 @@ CAMPAIGNS  (signal_house.campaigns)
     field is campaignId or brandId. Free text matches campaignId, and also
     brandId on a staff read of every campaign. Each term is 3 to 100
     characters; at most 5 values.
+    CNP campaign (its cnp field is set): brandId is the TCR brand ID and there
+    is no Signal House brand record for it, so the brand's details are in
+    cnp.brand { brandId, displayName, companyName, entityType, website, email,
+    phone }.
+
+  get_group_cnp_campaigns(group_id:, page: nil, limit: nil, token: nil,
+      headers: nil)
+    List the CNP campaigns Signal House has reviewed for an account, newest
+    share first. A CNP campaign is one a CSP registered in its own TCR account
+    and shared with Signal House; it appears here once our team assigns it to
+    the account. Roles: api, admin, developer, billing, user. Page size
+    defaults to 25, at most 100. Returns { data, total, page, limit,
+    totalPages }; each row is { campaignId, cspId, cspName, sharedAt,
+    tcrStatus, sharingStatus, reviewStatus, reviewedAt, decline, withdrawnAt,
+    withdrawnReason, brand, usecase, description, campaign }. decline is
+    { explanation, rejectionCategories, declinedAt } or null; campaign is
+    { status, electedAt, submissionQueuedAt, lastError, recheckRequestedAt },
+    or null until the campaign is created here.
 
   create_campaign(campaign_data:, token: nil, headers: nil)
     Create a new 10DLC campaign.
 
   update_campaign(campaign_id:, campaign_data:, token: nil, headers: nil)
     Update campaign details.
+    CNP campaign (its cnp field is set): only tag can change; any other field
+    returns 400 "This is a CNP campaign registered in your own TCR account.
+    Change it in TCR and we'll pick up the changes automatically. Only the tag
+    can be changed here."
 
   delete_campaign(campaign_id:, token: nil, headers: nil)
     Delete (soft) a campaign.
+    CNP campaign: customers get 400 "This is a CNP campaign registered in your
+    own TCR account. To stop it, deactivate it in TCR and we'll expire it here
+    automatically." Signal House staff can delete it.
 
   appeal_dca_rejection(campaign_id:, reason:, token: nil, headers: nil)
     Appeal a DCA-rejected campaign. The campaign must be in DCA_REJECTED status.
     Sends a POST to /campaign/appealDcaRejection/:campaignId.
     reason: string (max 2048 chars)
     Returns 202: { Message: "Campaign DCA appeal has been queued for processing" }
+    CNP campaign: Signal House staff only; customers get 400 "This is a CNP
+    campaign. Update it in your TCR account and our team will resubmit it for
+    you." Staff can also resubmit a CNP campaign in TCR_UPSTREAM_FAILED,
+    DCA_DRAFT, DCA_DRAFT_FAILED or DCA_REGISTER_FAILED.
 
   nudge_dca_for_campaign(campaign_id:, token: nil, headers: nil)
     Nudge a connectivity partner to prioritize review of a campaign in PENDING_DCA_APPROVAL status.
     Sends a POST to /campaign/nudge/:campaignId.
     No request body required.
     Returns 200: { message: "Nudge successful" }
+    CNP campaign: every role gets 400 "This is a CNP campaign registered in your
+    own TCR account, so it can't be nudged from here."
 
 
 COMPLIANCE  (signal_house.compliance)
