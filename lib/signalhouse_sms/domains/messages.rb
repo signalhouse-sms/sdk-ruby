@@ -362,7 +362,8 @@ module SignalHouseSms
     # numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS; send them
     # separately.
     # details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
-    def send_sms(sender_phone_number:, recipient_phone_numbers:, message_body:, status_callback_url: nil, enable_shortlink: false, filter_landlines_and_inactive_numbers: false, **opts)
+    # max_queue_seconds: Longest time in seconds (60 to 86400) the message may wait in the queue; if still queued after that it is marked FAILED instead of sent. Default: no limit.
+    def send_sms(sender_phone_number:, recipient_phone_numbers:, message_body:, status_callback_url: nil, enable_shortlink: false, filter_landlines_and_inactive_numbers: false, max_queue_seconds: nil, **opts)
       @client.require_params("senderPhoneNumber" => sender_phone_number, "recipientPhoneNumbers" => recipient_phone_numbers, "messageBody" => message_body)
       token = opts[:token]
       headers = HttpClient.headers_for(opts)
@@ -374,6 +375,7 @@ module SignalHouseSms
         enableShortlink: enable_shortlink
       }
       body[:filterLandlinesAndInactiveNumbers] = true if filter_landlines_and_inactive_numbers
+      body[:maxQueueSeconds] = max_queue_seconds unless max_queue_seconds.nil?
       @client.request("/message/sms", method: :post, body: body, token: token, headers: headers)
     end
 
@@ -451,7 +453,8 @@ module SignalHouseSms
     # numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS; send them
     # separately.
     # details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
-    def send_mms(sender_phone_number:, recipient_phone_numbers:, message_body:, media_urls: nil, status_callback_url: nil, enable_shortlink: false, enable_compression: true, filter_landlines_and_inactive_numbers: false, images: nil, **opts)
+    # max_queue_seconds: Longest time in seconds (60 to 86400) the message may wait in the queue; if still queued after that it is marked FAILED instead of sent. Default: no limit.
+    def send_mms(sender_phone_number:, recipient_phone_numbers:, message_body:, media_urls: nil, status_callback_url: nil, enable_shortlink: false, enable_compression: true, filter_landlines_and_inactive_numbers: false, images: nil, max_queue_seconds: nil, **opts)
       @client.require_params("senderPhoneNumber" => sender_phone_number, "recipientPhoneNumbers" => recipient_phone_numbers)
       token = opts[:token]
       headers = HttpClient.headers_for(opts)
@@ -465,6 +468,7 @@ module SignalHouseSms
         enable_shortlink: enable_shortlink,
         enable_compression: enable_compression,
         filter_landlines_and_inactive_numbers: filter_landlines_and_inactive_numbers,
+        max_queue_seconds: max_queue_seconds,
         images: images
       )
 
@@ -485,7 +489,8 @@ module SignalHouseSms
     # numbers with any other recipient is rejected with 400 and details.code MIXED_TEST_RECIPIENTS; send them
     # separately.
     # details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
-    def send_group_message(sender_phone_number:, recipient_phone_numbers:, message_body:, media_urls: nil, status_callback_url: nil, enable_shortlink: false, enable_compression: true, filter_landlines_and_inactive_numbers: false, images: nil, **opts)
+    # max_queue_seconds: Longest time in seconds (60 to 86400) the message may wait in the queue; if still queued after that it is marked FAILED instead of sent. Default: no limit.
+    def send_group_message(sender_phone_number:, recipient_phone_numbers:, message_body:, media_urls: nil, status_callback_url: nil, enable_shortlink: false, enable_compression: true, filter_landlines_and_inactive_numbers: false, images: nil, max_queue_seconds: nil, **opts)
       @client.require_params("senderPhoneNumber" => sender_phone_number, "recipientPhoneNumbers" => recipient_phone_numbers)
       token = opts[:token]
       headers = HttpClient.headers_for(opts)
@@ -499,6 +504,7 @@ module SignalHouseSms
         enable_shortlink: enable_shortlink,
         enable_compression: enable_compression,
         filter_landlines_and_inactive_numbers: filter_landlines_and_inactive_numbers,
+        max_queue_seconds: max_queue_seconds,
         images: images
       )
 
@@ -536,7 +542,7 @@ module SignalHouseSms
       region_scopes.is_a?(String) ? region_scopes : region_scopes&.to_json
     end
 
-    def build_message_form_data(sender_phone_number:, recipient_phone_numbers:, message_body:, media_urls:, status_callback_url:, enable_shortlink:, enable_compression:, filter_landlines_and_inactive_numbers:, images:)
+    def build_message_form_data(sender_phone_number:, recipient_phone_numbers:, message_body:, media_urls:, status_callback_url:, enable_shortlink:, enable_compression:, filter_landlines_and_inactive_numbers:, images:, max_queue_seconds: nil)
       form_data = {}
 
       # Images as array of file hashes
@@ -564,6 +570,7 @@ module SignalHouseSms
       form_data["enableShortlink"] = enable_shortlink.to_s
       form_data["enableCompression"] = enable_compression.to_s
       form_data["filterLandlinesAndInactiveNumbers"] = "true" if filter_landlines_and_inactive_numbers
+      form_data["maxQueueSeconds"] = max_queue_seconds.to_s unless max_queue_seconds.nil?
 
       form_data
     end
