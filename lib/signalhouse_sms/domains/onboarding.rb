@@ -58,6 +58,29 @@ module SignalHouseSms
         safe_group_id = CGI.escape(group_id.to_s)
         @client.request("/group/onboarding/#{safe_group_id}/toll-free-provider", method: :put, body: { tollFreeProvider: toll_free_provider }, token: token, headers: headers)
       end
+
+      # PUT /group/onboarding/:groupId/default-dca — staff-only
+      # Set the carrier connection ("infobip" or "sinch") for a group's new numbers and campaigns.
+      # Existing numbers and campaigns stay where they are.
+      def set_default_dca(group_id:, default_dca:, **opts)
+        @client.require_params("groupId" => group_id, "defaultDca" => default_dca)
+        token = opts[:token]
+        headers = HttpClient.headers_for(opts)
+        safe_group_id = CGI.escape(group_id.to_s)
+        @client.request("/group/onboarding/#{safe_group_id}/default-dca", method: :put, body: { defaultDca: default_dca }, token: token, headers: headers)
+      end
+
+      # PUT /group/onboarding/:groupId/account-team — staff-only
+      # Set or clear a group's account owner and customer success manager.
+      # account_team holds accountOwnerUserId, crmUserId or both: the ID of an active staff user, or nil to clear it.
+      # A key left out keeps its value.
+      def set_account_team(group_id:, account_team:, **opts)
+        @client.require_params("groupId" => group_id, "accountTeam" => account_team)
+        token = opts[:token]
+        headers = HttpClient.headers_for(opts)
+        safe_group_id = CGI.escape(group_id.to_s)
+        @client.request("/group/onboarding/#{safe_group_id}/account-team", method: :put, body: account_team, token: token, headers: headers)
+      end
     end
   end
 end

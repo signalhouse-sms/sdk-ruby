@@ -19,6 +19,7 @@ module SignalHouseSms
 
     # PUT /group/:id
     # group_data may include optional CNP fields: cspId (String|nil), defaultCnpSubgroupId (String|nil)
+    # Staff only: enableAutoStartStopHelpResponse (Boolean); false stops the group's automatic STOP, START and HELP replies, and is refused unless the group has a signed Opt-Out Handling Attestation
     def update_group(id:, group_data:, **opts)
       @client.require_params("id" => id, "groupData" => group_data)
       token = opts[:token]
