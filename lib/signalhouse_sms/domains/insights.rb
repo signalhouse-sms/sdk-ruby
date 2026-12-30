@@ -92,5 +92,33 @@ module SignalHouseSms
       qs = @client.get_query_string(groupId: group_id, id: id)
       @client.request("/insights/message#{qs}", method: :get, token: opts[:token], headers: HttpClient.headers_for(opts))
     end
+
+    # GET /insights/voice
+    # What needs attention on a group's calls in a period, against the period before it: alerts, worst first, and a short
+    # AI summary of them. status is ready, collecting while the period has fewer than minCalls calls, and disabled when
+    # voice insights are off for the group.
+    # Allowed roles: api, admin, developer, billing, user.
+    #
+    # @param group_id [String, nil] The Group ID
+    # @param start_date [String, nil] Start of the period (ISO-8601 date or timestamp). Required by the API. A timestamp
+    #   is used as sent; a date names its whole UTC day
+    # @param end_date [String, nil] End of the period, inclusive (ISO-8601 date or timestamp). Required by the API
+    # @param previous_start_date [String, nil] Start of the period to compare with. Send it with previous_end_date, or
+    #   neither. nil: the same length of time just before start_date
+    # @param previous_end_date [String, nil] End of the period to compare with, inclusive; before start_date
+    # @param direction [String, nil] Only "INBOUND" or "OUTBOUND" calls. nil: both
+    # @param call_source [String, nil] Filter by call source, a comma-separated list like "AI_VOICE,WEBRTC"
+    # @param subgroup_id [String, nil] Filter by subgroup
+    # @param number [String, nil] Filter by phone number: matches part of either side of the call
+    # @param carrier [String, nil] Filter by carrier
+    # @return [Hash] The read: status, groupId, range, generatedAt, totalCalls, minCalls, compared, summary, alerts
+    def get_voice_insights(group_id: nil, start_date: nil, end_date: nil, previous_start_date: nil, previous_end_date: nil,
+                           direction: nil, call_source: nil, subgroup_id: nil, number: nil, carrier: nil, **opts)
+      qs = @client.get_query_string(groupId: group_id, startDate: start_date, endDate: end_date,
+                                    previousStartDate: previous_start_date, previousEndDate: previous_end_date,
+                                    direction: direction, callSource: call_source, subgroupId: subgroup_id,
+                                    number: number, carrier: carrier)
+      @client.request("/insights/voice#{qs}", method: :get, token: opts[:token], headers: HttpClient.headers_for(opts))
+    end
   end
 end

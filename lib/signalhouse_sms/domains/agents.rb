@@ -652,7 +652,11 @@ module SignalHouseSms
 
     # PUT /agent/tools/:id
     # Update an agent tool. update_data is the JSON body; the tool's scope is immutable and a
-    # supplied webhookUrl is SSRF-checked.
+    # supplied webhookUrl is SSRF-checked. Moving webhookUrl to a different origin (scheme, host or
+    # port) while the tool has stored credentials also requires webhookAuth in the same request,
+    # otherwise 400: send the credentials for the new endpoint, or nil to remove the stored ones.
+    # Answers 409 if the tool's webhookUrl or webhookAuth changed while the request ran: read the
+    # tool and retry.
     # Allowed roles: api, admin, developer.
     def update_agent_tool(id:, update_data:, **opts)
       @client.require_params("id" => id, "updateData" => update_data)

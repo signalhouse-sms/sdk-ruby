@@ -179,6 +179,7 @@ module SignalHouseSms
 
     # POST /number/portin
     # Submit a port-in request for one or more phone numbers from another provider.
+    # Answers 400 if subGroupId is sent and is not a subgroup of the request's groupId.
     def port_in_phone_number(number_data:, **opts)
       @client.require_params("numberData" => number_data)
       token = opts[:token]

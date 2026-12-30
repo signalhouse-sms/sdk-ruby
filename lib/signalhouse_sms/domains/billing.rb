@@ -40,6 +40,8 @@ module SignalHouseSms
     end
 
     # PUT /billing/wallet/:groupId
+    # The payment methods must already be attached to the group's billing customer (see
+    # add_payment_method), otherwise 400.
     def update_wallet(group_id:, auto_recharge_enabled: nil, auto_recharge_threshold: nil, auto_recharge_to_amount: nil, primary_payment_method_id: nil, secondary_payment_method_id: nil, **opts)
       @client.require_params("groupId" => group_id)
       token = opts[:token]
@@ -65,6 +67,8 @@ module SignalHouseSms
     end
 
     # POST /billing/wallet/addfunds/:groupId
+    # payment_method_id must already be attached to the group's billing customer (see
+    # add_payment_method), otherwise 400.
     def add_funds(group_id:, amount:, payment_method_id: nil, **opts)
       @client.require_params("groupId" => group_id, "amount" => amount)
       token = opts[:token]

@@ -81,4 +81,16 @@ count = client.calls.length
 check(raises?(SignalHouseSms::ValidationError) { insights.get_message_insight(group_id: "G0000001", id: nil) }, "get_message_insight requires id")
 check(client.calls.length == count, "get_message_insight sends nothing without id")
 
-puts "Insights Ruby contracts passed (get_insight_report, get_reply_insights, get_message_insight, validation)"
+insights.get_voice_insights(group_id: "G0000001", start_date: "2026-12-08", end_date: "2026-12-14",
+                            previous_start_date: "2026-12-01", previous_end_date: "2026-12-07", direction: "OUTBOUND",
+                            call_source: "AI_VOICE,WEBRTC", subgroup_id: "S0000001", number: "+15555550100",
+                            carrier: "AT&T Wireless", token: "session")
+path, options = client.calls.last
+check(URI.parse(path).path == "/insights/voice" && options[:method] == :get && options[:token] == "session", "get_voice_insights")
+check(pairs_of(path) == [
+  %w[groupId G0000001], %w[startDate 2026-12-08], %w[endDate 2026-12-14], %w[previousStartDate 2026-12-01],
+  %w[previousEndDate 2026-12-07], %w[direction OUTBOUND], ["callSource", "AI_VOICE,WEBRTC"], %w[subgroupId S0000001],
+  ["number", "+15555550100"], ["carrier", "AT&T Wireless"]
+], "get_voice_insights sends its periods and filters")
+
+puts "Insights Ruby contracts passed (get_insight_report, get_reply_insights, get_message_insight, get_voice_insights, validation)"
